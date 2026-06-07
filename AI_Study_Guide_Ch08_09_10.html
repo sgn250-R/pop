@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITEC172 – AI Study Guide | Ch. 8, 9 & 10</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy: #0f1e3c;
+    --midnight: #07111f;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --ice: #dce8f7;
+    --slate: #4a6080;
+    --muted: #8fa3bc;
+    --white: #f8faff;
+    --ch8: #1a4f7a;
+    --ch9: #1a6b50;
+    --ch10: #6b3a1a;
+    --correct: #1a6b50;
+    --wrong: #7a1a1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--midnight);
+    color: var(--white);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #0f1e3c 0%, #071220 60%, #0a1a10 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%);
+  }
+  header .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.15;
+  }
+  header h1 span { color: var(--gold); }
+  header p {
+    color: var(--muted);
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    background: var(--midnight);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1.1rem;
+    border-radius: 2px;
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-tab:hover { color: var(--white); border-color: var(--gold); }
+  .nav-tab.active-ch8 { background: var(--ch8); border-color: var(--ch8); color: #fff; }
+  .nav-tab.active-ch9 { background: var(--ch9); border-color: var(--ch9); color: #fff; }
+  .nav-tab.active-ch10 { background: var(--ch10); border-color: var(--ch10); color: #fff; }
+  .nav-tab.active-exam { background: var(--gold); border-color: var(--gold); color: var(--midnight); font-weight: 600; }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; padding: 2rem 1rem 4rem; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .chapter-header {
+    padding: 1.5rem 1.8rem;
+    border-radius: 4px;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .chapter-header.ch8 { background: linear-gradient(135deg, rgba(26,79,122,0.5), rgba(26,79,122,0.15)); border-left: 4px solid var(--ch8); }
+  .chapter-header.ch9 { background: linear-gradient(135deg, rgba(26,107,80,0.5), rgba(26,107,80,0.15)); border-left: 4px solid var(--ch9); }
+  .chapter-header.ch10 { background: linear-gradient(135deg, rgba(107,58,26,0.5), rgba(107,58,26,0.15)); border-left: 4px solid var(--ch10); }
+  .chapter-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .chapter-header p { color: var(--muted); font-size: 0.88rem; }
+
+  /* ─── TOPIC BLOCKS ─── */
+  .topic {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+  }
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .topic-header:hover { background: rgba(255,255,255,0.04); }
+  .slide-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-ch8 { background: rgba(26,79,122,0.6); color: #9dc8f0; border: 1px solid rgba(26,79,122,0.8); }
+  .badge-ch9 { background: rgba(26,107,80,0.6); color: #8fddbc; border: 1px solid rgba(26,107,80,0.8); }
+  .badge-ch10 { background: rgba(107,58,26,0.6); color: #f0c49d; border: 1px solid rgba(107,58,26,0.8); }
+  .topic-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    flex: 1;
+  }
+  .chevron { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; }
+  .topic.open .chevron { transform: rotate(90deg); }
+  .topic-body {
+    display: none;
+    padding: 0.2rem 1.2rem 1.2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .topic.open .topic-body { display: block; }
+
+  .key-point {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+    font-size: 0.88rem;
+    color: #c8d8e8;
+    padding-top: 0.5rem;
+  }
+  .key-point::before {
+    content: '▸';
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+  .example-box {
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 3px;
+    padding: 0.7rem 1rem;
+    margin-top: 0.8rem;
+    font-size: 0.82rem;
+    color: #d4c08a;
+  }
+  .example-box strong { color: var(--gold-light); font-size: 0.75rem; letter-spacing: 0.08em; }
+  .rule-box {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--slate);
+    padding: 0.6rem 0.9rem;
+    margin: 0.7rem 0;
+    font-size: 0.8rem;
+    color: #b8cfe8;
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* ─── MCQ EXAM ─── */
+  .exam-header {
+    background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .exam-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--gold-light);
+  }
+  .exam-header p { color: var(--muted); font-size: 0.88rem; margin-top: 0.4rem; }
+
+  .score-bar {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .score-display { font-family: 'JetBrains Mono', monospace; font-size: 2rem; color: var(--gold); font-weight: 600; }
+  .score-label { color: var(--muted); font-size: 0.82rem; }
+
+  .q-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 1rem;
+    margin-top: 1.5rem;
+  }
+  .q-section-ch8 { background: rgba(26,79,122,0.4); color: #9dc8f0; }
+  .q-section-ch9 { background: rgba(26,107,80,0.4); color: #8fddbc; }
+  .q-section-ch10 { background: rgba(107,58,26,0.4); color: #f0c49d; }
+
+  .question-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered-correct { border-color: rgba(26,107,80,0.6); background: rgba(26,107,80,0.06); }
+  .question-card.answered-wrong { border-color: rgba(122,26,26,0.6); background: rgba(122,26,26,0.06); }
+  .q-num { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .q-text { font-size: 0.92rem; color: var(--white); margin-bottom: 1rem; font-weight: 400; line-height: 1.55; }
+  .options { display: grid; gap: 0.45rem; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.86rem;
+    color: #c0d0e0;
+    background: rgba(255,255,255,0.02);
+    text-align: left;
+  }
+  .option:hover:not(.disabled) { border-color: var(--gold); color: var(--white); background: rgba(201,168,76,0.07); }
+  .option .opt-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    min-width: 1.1rem;
+    margin-top: 0.1rem;
+  }
+  .option.correct { border-color: var(--correct); background: rgba(26,107,80,0.2); color: #a0f0c0; }
+  .option.wrong { border-color: var(--wrong); background: rgba(122,26,26,0.2); color: #f0a0a0; }
+  .option.disabled { cursor: default; }
+  .feedback {
+    margin-top: 0.7rem;
+    font-size: 0.82rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 3px;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(26,107,80,0.15); color: #90e8b0; border-left: 3px solid var(--correct); }
+  .feedback.wrong { background: rgba(122,26,26,0.15); color: #e8a0a0; border-left: 3px solid var(--wrong); }
+
+  .exam-controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn-gold { background: var(--gold); color: var(--midnight); font-weight: 600; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.15); }
+  .btn-outline:hover { color: var(--white); border-color: var(--white); }
+
+  .progress-ring { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">ITEC172 · Fundamentals of Artificial Intelligence</div>
+  <h1>Study Guide &amp; <span>Exam Prep</span></h1>
+  <p>Chapters 08 · 09 · 10 — Logical Reasoning I &amp; II · Handling Uncertainty</p>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab" onclick="showSection('ch8')" id="tab-ch8">Ch. 08 – Logical Reasoning I</button>
+  <button class="nav-tab" onclick="showSection('ch9')" id="tab-ch9">Ch. 09 – Logical Reasoning II</button>
+  <button class="nav-tab" onclick="showSection('ch10')" id="tab-ch10">Ch. 10 – Handling Uncertainty</button>
+  <button class="nav-tab" onclick="showSection('exam')" id="tab-exam">📝 MCQ Exam</button>
+</div>
+
+<!-- ═══════════════ CHAPTER 8 ═══════════════ -->
+<div class="section" id="sec-ch8">
+  <div class="chapter-header ch8">
+    <h2>Chapter 08 — Logical Reasoning in AI (Part I)</h2>
+    <p>Foundations · Knowledge Representation · Inference · Inference Rules · Fundamental Rules</p>
+  </div>
+
+  <!-- Topic 1 -->
+  <div class="topic open">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 2–8</span>
+      <span class="topic-title">Foundations of Logical Reasoning</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Logical reasoning is the systematic process of deriving valid conclusions from facts/premises by applying formally defined rules — the foundational pillar of AI.</div>
+      <div class="key-point">Unlike human intuition (subjective, implicit, prone to bias), logical reasoning is explicit, formal, and produces provably correct conclusions.</div>
+      <div class="key-point">Key applications: rule-based systems (access control), expert systems (medical diagnosis), automated decision support, fault diagnosis tools.</div>
+      <div class="key-point">Grounded in <strong>Propositional Logic</strong> (true/false statements) and <strong>First-Order Logic</strong> (variables, predicates, quantifiers).</div>
+      <div class="key-point">Three key characteristics: <strong>Sound</strong> (conclusions follow from premises), <strong>Consistent</strong> (no contradictions), <strong>Explainable</strong> (traceable to facts/rules).</div>
+      <div class="example-box"><strong>Example:</strong> Fact: Server out of disk space. Rule: If server runs out of disk space → performance degrades. Conclusion: Performance will degrade.</div>
+    </div>
+  </div>
+
+  <!-- Topic 2 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 9–16</span>
+      <span class="topic-title">Definition of Logical Reasoning in AI</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Formal definition: A structured process by which new, logically valid conclusions are derived from existing knowledge using explicit rules of inference.</div>
+      <div class="key-point">It governs <em>how</em> conclusions are obtained, not <em>what</em> conclusions are desired — not guessing or predicting.</div>
+      <div class="key-point">Logical reasoning ≠ data processing. Data processing retrieves existing facts; reasoning derives <em>new</em> knowledge not explicitly stored.</div>
+      <div class="key-point">Three formal properties: <strong>Rule-governed</strong> (follows predefined rules), <strong>Symbolic</strong> (uses symbols/predicates), <strong>Deterministic</strong> (same input always gives same output).</div>
+      <div class="key-point">Benefits for AI: Correctness, Transparency (decisions are justifiable), Maintainability (rules updated without retraining).</div>
+      <div class="example-box"><strong>Example:</strong> Premise 1: All network devices require regular updates. Premise 2: A firewall is a network device. Conclusion: A firewall requires regular updates.</div>
+    </div>
+  </div>
+
+  <!-- Topic 3 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 17–25</span>
+      <span class="topic-title">Role of Logical Reasoning in AI</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Rational Decision-Making:</strong> Rules and facts determine actions without ambiguity — decisions are logically justified, not arbitrary.</div>
+      <div class="key-point"><strong>Expert/Knowledge-Based Systems:</strong> Replicates domain expert reasoning by storing knowledge as facts+rules and inferring expert-level conclusions.</div>
+      <div class="key-point"><strong>Explainability:</strong> Every conclusion is traceable to facts used, rules applied, and inference steps taken — critical in healthcare, finance, legal sectors.</div>
+      <div class="key-point"><strong>Automated Problem Solving:</strong> Decomposes complex problems into solvable components using formal logic and constraints.</div>
+      <div class="key-point"><strong>Consistency:</strong> Same knowledge base + same rules = always the same outcome. Essential for safety-critical systems.</div>
+      <div class="key-point">Logical reasoning complements (not replaces) machine learning: used when data is insufficient, absolute correctness required, or decisions must be ethically justified.</div>
+    </div>
+  </div>
+
+  <!-- Topic 4 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 26–34</span>
+      <span class="topic-title">Knowledge Representation</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Definition: The method by which information about the world is formally structured and stored in an AI system for processing and reasoning.</div>
+      <div class="key-point">Purpose: Transform human domain understanding into machine-interpretable format — the bridge between real-world knowledge and formal logical reasoning.</div>
+      <div class="key-point">KR ≠ Data Storage. Data storage preserves raw values; KR focuses on <em>meaning, relationships, and implications</em>, enabling reasoning not just retrieval.</div>
+      <div class="key-point">In logic-based AI, knowledge = <strong>Facts</strong> (true statements) + <strong>Rules</strong> (logical implications) → stored in a <strong>Knowledge Base</strong>.</div>
+      <div class="key-point">Formalised using Propositional Logic (true/false) or First-Order Logic (variables, predicates, quantifiers) for precision and scalability.</div>
+      <div class="key-point">Effective KR must be: <strong>Expressive, Unambiguous, Computationally tractable, Maintainable.</strong></div>
+      <div class="example-box"><strong>Example:</strong> Fact: User A is a system administrator. Rule: Sys admins can modify server configurations. → Access control decisions enforced consistently.</div>
+    </div>
+  </div>
+
+  <!-- Topic 5 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 35–41</span>
+      <span class="topic-title">Inference</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Definition: The mechanism through which new conclusions are logically derived from a set of premises using valid inference rules.</div>
+      <div class="key-point">Key question it answers: <em>"Given what we already know, what must also be true?"</em></div>
+      <div class="key-point">KR defines <em>what is known</em>; Inference defines <em>how new knowledge is derived</em>. Without inference, a knowledge base is static.</div>
+      <div class="key-point">An <strong>Inference Engine</strong> executes inference: selects applicable rules, matches rule conditions to known facts, generates new conclusions.</div>
+      <div class="key-point">Inference is <strong>deterministic</strong> — same facts + same rules always produce the same conclusions. No randomness or probability.</div>
+      <div class="key-point">Governed by inference rules (Modus Ponens, Modus Tollens, Resolution) that determine which conclusions are valid.</div>
+      <div class="example-box"><strong>Example:</strong> Fact: Multiple failed logins from untrusted network. Rule: If this occurs → raise security incident. Inference: Security incident must be raised.</div>
+    </div>
+  </div>
+
+  <!-- Topic 6 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 42–48</span>
+      <span class="topic-title">Inference Rules (Overview)</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Definition: Formally defined logical patterns that specify how valid conclusions can be derived from one or more premises.</div>
+      <div class="key-point">Purpose: Guarantee correctness of conclusions, prevent invalid reasoning, standardise the reasoning process, enable automation.</div>
+      <div class="key-point">Inference rules ≠ Logical statements. Statements represent facts; rules describe how statements are combined/transformed.</div>
+      <div class="key-point">Properties: <strong>Formal</strong> (precise notation), <strong>Deterministic</strong> (same premises → same result), <strong>Domain-independent, Composable.</strong></div>
+      <div class="key-point"><strong>Sound reasoning:</strong> If premises are true, the conclusion derived using a valid inference rule must also be true.</div>
+      <div class="key-point">Applied by the <strong>Inference Engine</strong> (executor); inference rules define the logic. Foundation for Resolution, Forward/Backward Chaining.</div>
+    </div>
+  </div>
+
+  <!-- Topic 7 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch8">Slides 49–55</span>
+      <span class="topic-title">Fundamental Inference Rules</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>1. Modus Ponens:</strong> If P→Q and P is true, then Q must be true. (Cause → Consequence)</div>
+      <div class="rule-box">Premise 1: If server offline → app unavailable. Premise 2: Server is offline. Conclusion: App is unavailable.</div>
+      <div class="key-point"><strong>2. Modus Tollens:</strong> If P→Q and Q is false, then P must be false. (Reasoning by contradiction)</div>
+      <div class="rule-box">Premise 1: If user authenticated → access granted. Premise 2: Access NOT granted. Conclusion: User NOT authenticated.</div>
+      <div class="key-point"><strong>3. AND Introduction (Conjunction):</strong> If P is true AND Q is true, then P∧Q is true. (Combining two facts)</div>
+      <div class="key-point"><strong>4. AND Elimination:</strong> If P∧Q is true, then P is true AND Q is true individually. (Extracting components)</div>
+      <div class="key-point"><strong>5. OR Introduction (Disjunction):</strong> If P is true, then P∨Q is true for any Q. (Extending a true statement)</div>
+      <div class="key-point">These simple rules are extremely powerful when combined. All advanced techniques (Resolution, Chaining) are built upon them.</div>
+    </div>
+  </div>
+</div><!-- end ch8 -->
+
+<!-- ═══════════════ CHAPTER 9 ═══════════════ -->
+<div class="section" id="sec-ch9">
+  <div class="chapter-header ch9">
+    <h2>Chapter 09 — Logical Reasoning in AI (Part II)</h2>
+    <p>Resolution · Chaining · Forward Chaining · Backward Chaining</p>
+  </div>
+
+  <!-- Topic 1 -->
+  <div class="topic open">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slides 2–9</span>
+      <span class="topic-title">The Resolution Principle</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">A powerful inference technique that derives conclusions by eliminating contradictions between logical statements (complementary literals).</div>
+      <div class="key-point">Operates on <strong>clauses</strong> (disjunctions of literals). A literal = a proposition or its negation (e.g., A or ¬A).</div>
+      <div class="key-point">Requires knowledge in <strong>Conjunctive Normal Form (CNF)</strong> — standardised for automated processing.</div>
+      <div class="key-point">Core idea: If two clauses contain complementary components, eliminate them to produce a new clause. Progressively narrows down what must be true.</div>
+      <div class="key-point">Unlike Modus Ponens/Tollens, resolution is <em>less intuitive but more powerful</em> and better suited for automated reasoning.</div>
+      <div class="key-point"><strong>Refutation-complete:</strong> Any logically valid conclusion can be proven using resolution alone. Cornerstone of automated theorem proving.</div>
+      <div class="key-point">Underlies <strong>Prolog</strong> logic programming (backward chaining + resolution to answer queries).</div>
+      <div class="example-box"><strong>Abstract Example:</strong> Clause 1: A ∨ B. Clause 2: ¬A. Complementary A/¬A eliminated → Result: B</div>
+    </div>
+  </div>
+
+  <!-- Topic 2 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slides 10–16</span>
+      <span class="topic-title">Resolution Examples</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>IT Diagnostics:</strong> Clause 1: "Service down OR network unavailable." Clause 2: "Network is available." → Resolution eliminates network option → "Service is down."</div>
+      <div class="key-point"><strong>Cybersecurity:</strong> Clause 1: "Alert triggered OR anomaly is benign." Clause 2: "Anomaly is NOT benign." → Resolution → "Alert is triggered."</div>
+      <div class="key-point">Step-by-step resolution process: (1) Convert to clause form, (2) Identify complementary literals, (3) Eliminate contradiction, (4) Derive new clause, (5) Add to KB. Repeat until conclusion found or contradiction derived.</div>
+      <div class="key-point">Resolution demonstrates AI does not "guess" — conclusions follow necessarily from logic and are traceable/auditable.</div>
+      <div class="key-point">In practice, reasoning engines automatically transform knowledge to CNF and apply resolution iteratively without human intervention.</div>
+    </div>
+  </div>
+
+  <!-- Topic 3 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slides 17–22</span>
+      <span class="topic-title">Chaining (Overview)</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Definition: The mechanism that governs the sequential application of inference rules to derive conclusions from known facts.</div>
+      <div class="key-point">Inference Rules = <em>what</em> conclusions are valid. Chaining = <em>how and when</em> those rules are applied. Chaining operates at a higher level of reasoning control.</div>
+      <div class="key-point">Necessary because real-world KBs contain hundreds/thousands of rules; not all need applying at all times. Chaining provides efficient, predictable inference.</div>
+      <div class="key-point">Two primary types: <strong>Forward Chaining</strong> (data-driven) and <strong>Backward Chaining</strong> (goal-driven).</div>
+      <div class="key-point">Naturally supports <strong>Explainable AI (XAI)</strong> — records the sequence of applied rules, providing traceable reasoning paths and auditable decisions.</div>
+      <div class="example-box"><strong>Example:</strong> Server offline → App unavailable (Rule 1) → User notification generated (Rule 2). Each step triggers the next.</div>
+    </div>
+  </div>
+
+  <!-- Topic 4 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slides 23–37</span>
+      <span class="topic-title">Forward Chaining</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Definition:</strong> Data-driven reasoning strategy starting from known facts, applying inference rules step-by-step until no further conclusions can be drawn or a goal is reached.</div>
+      <div class="key-point">Direction: <strong>Facts → Conclusions</strong> (cause to consequence). Trigger: availability of data.</div>
+      <div class="key-point">Process: Start with known facts → scan KB for matching rules → fire applicable rules → add conclusions as new facts → repeat until termination.</div>
+      <div class="key-point">Applies Modus Ponens repeatedly: P→Q, P is true, therefore infer Q. Each new conclusion may trigger further rules.</div>
+      <div class="key-point">Characteristics: Data-driven, Incremental, Deterministic, potentially expansive (may derive many conclusions beyond immediate goal).</div>
+      <div class="key-point">Use cases: Rule-based expert systems, real-time monitoring/alerting, event-driven applications, intrusion detection.</div>
+      <div class="key-point"><strong>Advantage:</strong> Immediate reaction to new data, no predefined goals needed. <strong>Limitation:</strong> May derive irrelevant conclusions, less efficient in large KBs.</div>
+      <div class="example-box"><strong>Example chain:</strong> Server offline → App unavailable → Users must be notified → Notification ticket generated. Each step logically follows.</div>
+    </div>
+  </div>
+
+  <!-- Topic 5 -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slides 38–50</span>
+      <span class="topic-title">Backward Chaining</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Definition:</strong> Goal-driven reasoning strategy starting from a target conclusion (goal), working backwards to determine if it can be justified by available facts and rules.</div>
+      <div class="key-point">Direction: <strong>Goal → Facts</strong> (desired outcome to required conditions). Trigger: a query or hypothesis.</div>
+      <div class="key-point">Process: Specify goal → find rules whose conclusion matches goal → conditions become sub-goals → verify sub-goals against facts or reduce further → repeat until all sub-goals satisfied or rejected.</div>
+      <div class="key-point">Logical interpretation: Instead of asking "If P, what follows?", it asks "What P must be true for Q to be true?" — Modus Ponens applied in reverse.</div>
+      <div class="key-point">Characteristics: Goal-driven, Focused (only relevant rules evaluated), Recursive (goals decomposed into sub-goals), Efficient (irrelevant conclusions not derived).</div>
+      <div class="key-point">Use cases: Expert systems, diagnostic reasoning, query-based decision systems, Prolog logic programming.</div>
+      <div class="key-point"><strong>Advantage:</strong> Efficient in large KBs, clear alignment with queries. <strong>Limitation:</strong> Requires clearly defined goal, less suitable for real-time event processing.</div>
+      <div class="example-box"><strong>Example:</strong> Goal: Access granted? ← User authenticated? (supported by Fact 1) + User authorised? (supported by Fact 2) → Goal confirmed.</div>
+    </div>
+  </div>
+
+  <!-- Comparison -->
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch9">Slide 44</span>
+      <span class="topic-title">Forward vs Backward Chaining – Comparison</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Direction:</strong> Forward = Facts→Conclusions | Backward = Goal→Facts</div>
+      <div class="key-point"><strong>Trigger:</strong> Forward = Data-driven | Backward = Goal-driven</div>
+      <div class="key-point"><strong>Use Case:</strong> Forward = Monitoring/alerts | Backward = Queries/diagnosis</div>
+      <div class="key-point"><strong>Efficiency:</strong> Forward may derive many irrelevant conclusions | Backward evaluates only rules relevant to the goal</div>
+      <div class="key-point">Both use the same inference rules (e.g. Modus Ponens) but differ in reasoning direction. Hybrid systems often combine both.</div>
+    </div>
+  </div>
+</div><!-- end ch9 -->
+
+<!-- ═══════════════ CHAPTER 10 ═══════════════ -->
+<div class="section" id="sec-ch10">
+  <div class="chapter-header ch10">
+    <h2>Chapter 10 — Handling Uncertainty</h2>
+    <p>Probabilistic Reasoning · Bayes' Theorem · Bayesian Networks · Real-World Applications</p>
+  </div>
+
+  <div class="topic open">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 2–5</span>
+      <span class="topic-title">Nature and Sources of Uncertainty</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Sources of uncertainty:</strong> Incomplete datasets, noisy sensor inputs, ambiguous observations, stochastic (inherently probabilistic) environments.</div>
+      <div class="key-point"><strong>Model Uncertainty (epistemic):</strong> From model limitations — simplifying assumptions, insufficient/biased training data, inability to generalise. Worsened by concept drift (changing data distribution over time).</div>
+      <div class="key-point"><strong>Partial Observability:</strong> System lacks access to complete environment state. Hidden variables must be inferred from indirect observations. Modelled with POMDPs (Partially Observable Markov Decision Processes).</div>
+      <div class="key-point">Managing uncertainty: AI systems use probability theory to quantify uncertainty, perform conditional probability inference, and update beliefs dynamically with new evidence.</div>
+      <div class="key-point">Key techniques: Bayesian inference, Markov models, probabilistic graphical models (Bayesian Networks).</div>
+      <div class="example-box"><strong>Example:</strong> Fraud detection system trained on historical data may miss novel fraud patterns due to concept drift in fraudulent behaviour distribution.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 6–8</span>
+      <span class="topic-title">Principles of Probabilistic Reasoning</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Probabilistic Reasoning:</strong> Uses probability theory to formally represent uncertain knowledge, assigning likelihoods to events/hypotheses. Operates over probability distributions rather than deterministic logic.</div>
+      <div class="key-point"><strong>Decision-Making Under Uncertainty:</strong> Uses expected utility maximisation — select the action with the highest expected benefit weighted by outcome probabilities. Integrates probabilistic beliefs + utility functions.</div>
+      <div class="key-point"><strong>Bayesian Framework:</strong> Integrates prior knowledge with new observational data. Prior probability (existing beliefs) + Likelihood (new data) → Posterior probability (updated belief).</div>
+      <div class="key-point">This iterative belief updating makes AI systems continuously adaptive — highly suitable for dynamic and evolving environments.</div>
+      <div class="example-box"><strong>Example:</strong> Recommendation system: prior assumptions about user preferences updated with clicks/purchases/ratings → increasingly personalised recommendations.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 9–12</span>
+      <span class="topic-title">Fundamental Probability Concepts</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Probability Distribution:</strong> Describes how probabilities are assigned to possible values of a random variable — complete characterisation of uncertainty.</div>
+      <div class="key-point"><strong>Discrete distributions:</strong> Bernoulli, Binomial, Poisson — for countable outcomes (e.g. keyword presence in spam detection).</div>
+      <div class="key-point"><strong>Continuous distributions:</strong> Gaussian/Normal, Exponential — for real-valued data (e.g. sensor measurement noise in robotics).</div>
+      <div class="key-point">Used in AI for: classification (class membership probabilities), sensor modelling (measurement uncertainty), generative modelling (simulating data).</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 13–16</span>
+      <span class="topic-title">Bayes' Theorem and Belief Updating</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point">Bayes' Theorem provides the mathematical formula for computing posterior probability from prior probability and likelihood of evidence.</div>
+      <div class="key-point"><strong>Medical Diagnosis:</strong> Start with disease prevalence (prior), incorporate test results (likelihood), compute updated likelihood of condition (posterior). Accounts for base rates, avoiding misleading conclusions.</div>
+      <div class="key-point"><strong>Cybersecurity:</strong> Model probability of network compromise from observed anomalies. E.g., P(intrusion | multiple failed logins + abnormal traffic) — context-aware threat assessment, reduces false positives.</div>
+      <div class="key-point"><strong>Adaptive AI Systems:</strong> Bayesian methods support incremental learning and continuous belief updating in dynamic (non-stationary/concept drift) environments. Systems become increasingly robust over time.</div>
+      <div class="example-box"><strong>Example:</strong> Cloud anomaly detection: Bayesian inference updates probability of system faults from live telemetry (CPU load, latency, error rates), adapting thresholds continuously.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 17–20</span>
+      <span class="topic-title">Real-World Applications of Probabilistic Reasoning</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Recommendation Systems:</strong> Model user preferences as probability distributions using Bayesian inference, collaborative filtering, probabilistic matrix factorisation. Continuously refined as new user data collected.</div>
+      <div class="key-point"><strong>Robotics and Navigation:</strong> Kalman Filters (linear), Particle Filters (non-linear), SLAM (Simultaneous Localisation and Mapping). Combines noisy sensor data (LiDAR, GPS, cameras) with motion models.</div>
+      <div class="key-point"><strong>Fault Diagnosis and Predictive Maintenance:</strong> Analyse sensor data, logs, performance metrics to estimate probability of component failures. Detect anomalies, predict failures, recommend proactive actions.</div>
+      <div class="key-point"><strong>Managing Uncertainty:</strong> Explicit probabilistic modelling improves decision quality, enhances resilience in noisy environments, and builds trustworthiness in safety-critical applications.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 21–24</span>
+      <span class="topic-title">Concept and Motivation of Bayesian Networks</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Bayesian Network:</strong> A Directed Acyclic Graph (DAG) where nodes = random variables, directed edges = conditional dependencies between variables.</div>
+      <div class="key-point">Encodes a joint probability distribution in a compact, structured form by exploiting conditional independence assumptions.</div>
+      <div class="key-point"><strong>Causal Reasoning:</strong> Supports diagnostic reasoning (effects→causes), predictive inference (causes→effects), and intervention analysis (what-if scenarios).</div>
+      <div class="key-point"><strong>Interpretability / XAI:</strong> Unlike black-box neural networks, BNs provide transparent graphical structure, explicit dependencies, and easily interpretable probabilistic outputs — valuable for accountability/auditability.</div>
+      <div class="example-box"><strong>Example:</strong> Hardware failure → Increased latency → Service degradation. If high latency observed, BN infers probability of hardware fault. Engineers can simulate interventions to predict improvements.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 25–28</span>
+      <span class="topic-title">Structure and Components of Bayesian Networks</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>DAG Structure:</strong> Nodes = random variables, directed edges = conditional dependencies. "Acyclic" = no directed loops, ensuring clear hierarchical dependency structure.</div>
+      <div class="key-point">Conditional independence assumptions encoded in the DAG significantly reduce modelling complexity and improve computational efficiency.</div>
+      <div class="key-point"><strong>Benefits of acyclic structure:</strong> Eliminates feedback loops, simplifies inference algorithms (variable elimination, belief propagation), avoids circular causality/contradictions.</div>
+      <div class="key-point"><strong>Hybrid Model Construction:</strong> Structure defined by expert knowledge + parameters estimated from data (MLE or Bayesian estimation). Balances interpretability with empirical accuracy.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 29–32</span>
+      <span class="topic-title">Inference and Reasoning in Bayesian Networks</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Three types of reasoning:</strong> (1) Predictive (cause→effect), (2) Diagnostic (effect→cause), (3) Intercausal / "explaining away" (competing causes for same effect).</div>
+      <div class="key-point"><strong>Exact Inference:</strong> Variable elimination, junction tree — mathematically precise but exponential complexity (NP-hard for large networks).</div>
+      <div class="key-point"><strong>Approximate Inference:</strong> Monte Carlo sampling, Gibbs sampling, particle filtering — scalable, introduces controlled approximation error.</div>
+      <div class="key-point">Inference is the core operational mechanism: enables belief updating, decision support, automated reasoning under uncertainty. Without it, BNs are merely static knowledge stores.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 33–35</span>
+      <span class="topic-title">Practical IT Use Cases of Bayesian Networks</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Network Fault Management:</strong> Model dependencies among servers, routers, switches, storage. Perform root cause analysis, improving fault localisation accuracy and Mean Time to Resolution (MTTR).</div>
+      <div class="key-point"><strong>Cybersecurity Risk Assessment:</strong> Integrate system logs, traffic patterns, threat intelligence. Compute probability of security breaches — context-aware, reduces false positives, prioritises high-risk events.</div>
+      <div class="key-point"><strong>Decision Support Systems:</strong> Assist IT admins in evaluating uncertain scenarios and predicting outcomes of different actions using probabilistic inference over historical data + current system states.</div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="slide-badge badge-ch10">Slides 36–38</span>
+      <span class="topic-title">Advantages, Limitations and Future Outlook</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topic-body">
+      <div class="key-point"><strong>Advantages:</strong> Combines probabilistic reasoning with causal modelling, high interpretability (DAG structure), robust under incomplete/noisy data, incremental belief updating, principled inference.</div>
+      <div class="key-point"><strong>Limitations:</strong> Model construction requires significant expert input (time-consuming), exact inference exponentially expensive for large networks, large CPTs (Conditional Probability Tables) for many-parent nodes, sensitive to inaccurate priors, difficult for highly dynamic environments.</div>
+      <div class="key-point"><strong>Future directions:</strong> Scalable inference algorithms, integration with deep learning (Bayesian Deep Learning), automated structure learning from data, improved handling of streaming/dynamic data.</div>
+      <div class="key-point">BNs positioned as central component of explainable and trustworthy AI — transparency, reliability, and uncertainty quantification are critical requirements.</div>
+    </div>
+  </div>
+</div><!-- end ch10 -->
+
+<!-- ═══════════════ MCQ EXAM ═══════════════ -->
+<div class="section" id="sec-exam">
+  <div class="exam-header">
+    <h2>Multiple Choice Exam</h2>
+    <p>30 Questions · Chapters 08, 09 &amp; 10 · Click an option to answer</p>
+  </div>
+
+  <div class="score-bar" id="score-bar" style="display:none">
+    <div>
+      <div class="score-display" id="score-num">0/30</div>
+      <div class="score-label">Questions Correct</div>
+    </div>
+    <div>
+      <div class="score-display" id="score-pct" style="font-size:1.3rem">0%</div>
+      <div class="score-label">Score</div>
+    </div>
+    <div class="progress-ring" id="progress-label">0 of 30 answered</div>
+  </div>
+
+  <div id="questions-container"></div>
+
+  <div class="exam-controls">
+    <button class="btn btn-gold" onclick="resetExam()">Reset Exam</button>
+    <button class="btn btn-outline" onclick="showSection('ch8')">Back to Ch. 08</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ── CH8 ──
+  { ch:'ch8', q:"What is the primary characteristic that distinguishes logical reasoning from human intuition in AI?", opts:["It is faster and uses less memory","It is explicit, formal, and produces provably correct conclusions","It relies on pattern recognition and statistical models","It can handle ambiguous and incomplete information more effectively"], ans:1, exp:"Logical reasoning is explicit, formal and provably correct — unlike human intuition which is implicit, subjective, and prone to bias." },
+  { ch:'ch8', q:"Which formal logic system extends propositional logic by introducing variables, predicates, and quantifiers?", opts:["Boolean algebra","Fuzzy logic","First-Order Logic","Modal logic"], ans:2, exp:"First-Order Logic extends propositional logic with variables, predicates, and quantifiers, enabling scalable knowledge representation." },
+  { ch:'ch8', q:"In AI terminology, what does a 'knowledge base' consist of?", opts:["Datasets and neural network weights","Facts and rules","Algorithms and data structures","Heuristics and statistical models"], ans:1, exp:"A knowledge base consists of facts (true statements) and rules (logical implications), acting as the input to an inference engine." },
+  { ch:'ch8', q:"What is the key difference between knowledge representation and traditional data storage?", opts:["Data storage is faster","Knowledge representation focuses on meaning, relationships, and implications — not just raw values","Knowledge representation uses less storage space","Data storage supports automated reasoning"], ans:1, exp:"KR focuses on meaning, relationships, and implications — enabling reasoning. Data storage merely preserves raw values for retrieval." },
+  { ch:'ch8', q:"Which inference rule states: 'If P→Q and P is true, then Q must be true'?", opts:["Modus Tollens","AND Introduction","Modus Ponens","OR Introduction"], ans:2, exp:"Modus Ponens: If P implies Q and P is true, then Q must be true. It formalises cause and consequence." },
+  { ch:'ch8', q:"Modus Tollens is particularly useful in which type of reasoning?", opts:["Forward data-driven reasoning","Security verification and diagnostic reasoning where expected outcomes fail","Goal-oriented query processing","Statistical prediction"], ans:1, exp:"Modus Tollens reasons by contradiction: if P→Q and Q is false, then P is false. Useful when expected outcomes fail to occur." },
+  { ch:'ch8', q:"What property ensures that a logical AI system will always produce the same outcome given identical facts and rules?", opts:["Soundness","Completeness","Determinism","Transitivity"], ans:2, exp:"Determinism means the same inputs always produce the same outputs — no randomness. Essential for safety-critical and mission-critical systems." },
+  { ch:'ch8', q:"AND Elimination allows a system to:", opts:["Combine two true facts into one compound statement","Extract individual components from a compound P∧Q statement","Add an alternative Q to a true statement P","Derive P from its negation ¬P"], ans:1, exp:"AND Elimination: If P∧Q is true, then P is true individually and Q is true individually. Extracts components from compound statements." },
+  { ch:'ch8', q:"Why is logical reasoning particularly valuable in regulated industries such as healthcare and finance?", opts:["It processes data faster than statistical methods","Every conclusion is traceable to facts used, rules applied, and inference steps taken","It requires less computational power","It can predict future events with high accuracy"], ans:1, exp:"Logical reasoning inherently supports transparency and explainability — every conclusion is fully traceable, which is legally and ethically critical in regulated industries." },
+  { ch:'ch8', q:"Which of the following best describes OR Introduction?", opts:["If P and Q are true, then P∨Q is true","If P is true, then P∨Q is true for any Q","If P∨Q is true and ¬P, then Q is true","If P∨Q is true, then P is true"], ans:1, exp:"OR Introduction: If P is true, then P∨Q is logically valid for any Q — even if the value of Q is unknown." },
+  // ── CH9 ──
+  { ch:'ch9', q:"What canonical form must logical knowledge be converted to before the Resolution principle can be applied?", opts:["Disjunctive Normal Form (DNF)","Conjunctive Normal Form (CNF)","Prenex Normal Form","Horn clause form"], ans:1, exp:"Resolution requires knowledge in Conjunctive Normal Form (CNF) — a standardised structure ensuring all statements follow a uniform format for automated processing." },
+  { ch:'ch9', q:"In resolution, what are 'complementary literals'?", opts:["Two propositions that are both true","A proposition and its negation (e.g., A and ¬A)","Two unrelated propositions","A proposition and its implication"], ans:1, exp:"Complementary literals are a proposition and its negation (e.g., A and ¬A). Resolution eliminates these to produce a new derived clause." },
+  { ch:'ch9', q:"What does 'refutation-complete' mean in the context of resolution?", opts:["The system can refute any false statement","Any logically valid conclusion can be proven using resolution alone","The system handles all forms of logical fallacies","Resolution can be applied to any type of knowledge representation"], ans:1, exp:"Refutation-complete means any logically valid conclusion can be proven using resolution alone — this is why it is a cornerstone of automated theorem proving." },
+  { ch:'ch9', q:"In an IT diagnostics example: Clause 1: 'Service down OR network unavailable.' Clause 2: 'Network is available.' What does resolution conclude?", opts:["The network is unavailable","Both service and network are down","The service is down","No conclusion can be drawn"], ans:2, exp:"Resolution eliminates the complementary network-related option, concluding 'The service is down' — this is fault isolation through logical reasoning." },
+  { ch:'ch9', q:"What is the key distinction between inference rules and chaining?", opts:["Inference rules are faster; chaining is more accurate","Inference rules define valid logical transformations; chaining defines the procedure for applying those rules repeatedly","Chaining works with propositional logic only; inference rules work with FOL","Inference rules are used in forward chaining; chaining is used only in backward chaining"], ans:1, exp:"Inference rules define WHAT conclusions are valid. Chaining defines HOW and WHEN those rules are applied. Chaining is the higher-level reasoning control strategy." },
+  { ch:'ch9', q:"Forward chaining is best described as:", opts:["Goal-driven reasoning that works backwards from a hypothesis","Data-driven reasoning that starts from known facts and derives conclusions progressively","A technique that converts knowledge to CNF form","A method for resolving complementary literals"], ans:1, exp:"Forward chaining is data-driven: it starts from known facts and applies inference rules iteratively to derive new facts, progressing toward conclusions." },
+  { ch:'ch9', q:"Which of the following is a limitation of forward chaining?", opts:["It cannot use Modus Ponens","It requires a predefined goal to function","It may derive conclusions that are not directly relevant and can be inefficient in large KBs","It does not support real-time event processing"], ans:2, exp:"Forward chaining may derive many irrelevant conclusions and can be inefficient in large knowledge bases because it does not prioritise specific goals." },
+  { ch:'ch9', q:"In backward chaining, when the conditions of a matched rule cannot immediately be verified, what do they become?", opts:["Final conclusions","Sub-goals that must be recursively proven","Error conditions","New rules added to the knowledge base"], ans:1, exp:"The conditions of a matched rule become sub-goals — the system recursively attempts to verify each sub-goal against known facts or further rules." },
+  { ch:'ch9', q:"Which programming language's inference mechanism is closely based on backward chaining combined with resolution?", opts:["Python","LISP","Prolog","Java"], ans:2, exp:"Prolog uses backward chaining combined with resolution and unification to answer queries — this makes it the canonical logic programming language." },
+  { ch:'ch9', q:"In a forward chaining scenario: Server offline → App unavailable → Users must be notified → Notification ticket generated. What best explains why this is forward chaining and NOT backward chaining?", opts:["The rules are applied in alphabetical order","Reasoning starts from a known fact (server offline) and progressively derives consequences without a predefined goal","The system works backwards from the notification ticket","Rules are converted to CNF before being applied"], ans:1, exp:"Forward chaining starts with known facts (server offline) and derives consequences. There is no predefined goal — conclusions emerge from data propagation." },
+  // ── CH10 ──
+  { ch:'ch10', q:"What term describes uncertainty arising from limitations in the AI model itself, such as simplifying assumptions or insufficient training data?", opts:["Aleatoric uncertainty","Partial observability","Epistemic uncertainty (model uncertainty)","Stochastic variance"], ans:2, exp:"Epistemic (model) uncertainty arises from model limitations — simplifying assumptions, biased/insufficient training data, and inability to generalise." },
+  { ch:'ch10', q:"What is 'concept drift' in the context of AI uncertainty?", opts:["A gradual improvement in model performance","The underlying data distribution changes over time, making the model's learned parameters non-optimal","A type of overfitting in neural networks","The process of updating model weights during training"], ans:1, exp:"Concept drift occurs when the statistical distribution of the data changes after deployment — the model was trained on historical patterns that no longer reflect current reality." },
+  { ch:'ch10', q:"In the Bayesian framework, what does the 'posterior probability' represent?", opts:["The initial belief before observing any evidence","The probability of the evidence alone","The updated belief that combines prior probability with new evidence","The likelihood of a specific observation given a hypothesis"], ans:2, exp:"Posterior probability = Prior × Likelihood (normalised). It is the updated belief after incorporating new evidence into the prior knowledge." },
+  { ch:'ch10', q:"Which of the following probabilistic techniques is specifically used for non-linear, non-Gaussian environments in robotics?", opts:["Kalman Filters","Bayesian Networks","Particle Filters","Hidden Markov Models"], ans:2, exp:"Particle Filters handle non-linear, non-Gaussian environments — more general than Kalman Filters (which assume linear Gaussian systems). Used extensively in robotics." },
+  { ch:'ch10', q:"What is a Bayesian Network structurally defined as?", opts:["A recurrent neural network with Bayesian layers","A Directed Acyclic Graph where nodes are random variables and directed edges encode conditional dependencies","A Markov Decision Process with partial observability","A directed graph where edges represent logical implications between facts"], ans:1, exp:"A Bayesian Network is a DAG: nodes = random variables, directed edges = conditional dependencies. It encodes a joint probability distribution compactly." },
+  { ch:'ch10', q:"Why must a Bayesian Network be acyclic (contain no directed loops)?", opts:["Cycles would make the model too large to store","Acyclicity eliminates feedback loops, ensures logical consistency, and allows efficient inference algorithms like variable elimination","Cycles prevent the graph from representing causal relationships","Acyclicity is required only for approximate inference methods"], ans:1, exp:"Acyclicity eliminates feedback loops, ensures logical consistency, enables efficient inference, and prevents circular causality that would lead to ambiguous conclusions." },
+  { ch:'ch10', q:"Which type of Bayesian Network reasoning asks: 'Given an observed effect, what is the most probable cause?'", opts:["Predictive reasoning","Intercausal reasoning","Diagnostic reasoning","Interventional reasoning"], ans:2, exp:"Diagnostic reasoning goes from effect→cause — e.g., given high latency (effect), infer probability of hardware fault (cause). The reverse of predictive reasoning." },
+  { ch:'ch10', q:"What is a key advantage of Bayesian Networks compared to deep neural networks in terms of AI requirements?", opts:["They are always more accurate on complex tasks","They require no training data","They provide a transparent graphical structure supporting explainability and auditability (XAI)","They are computationally less demanding in all cases"], ans:2, exp:"Bayesian Networks offer high interpretability through their transparent graphical structure — unlike black-box neural networks. This supports Explainable AI (XAI) and accountability requirements." },
+  { ch:'ch10', q:"In approximate Bayesian inference, which technique involves repeatedly sampling from probability distributions to estimate posteriors in large, complex models?", opts:["Variable elimination","Junction tree algorithm","Monte Carlo sampling (e.g., Gibbs sampling)","Belief propagation"], ans:2, exp:"Monte Carlo methods (including Gibbs sampling, particle filtering) provide scalable approximate inference by sampling. This trades some accuracy for computational feasibility in large networks." },
+  { ch:'ch10', q:"An intrusion detection system computes P(intrusion | multiple failed logins + abnormal traffic). This best exemplifies which concept?", opts:["Forward chaining in logical reasoning","Expected utility maximisation","Bayesian inference for context-aware cybersecurity threat assessment","Modus Tollens applied to security rules"], ans:2, exp:"This is Bayesian inference: the system computes the probability of an intrusion given observed evidence. This is probabilistic, context-aware, and reduces false positives compared to rigid rule-based systems." },
+];
+
+let answered = new Array(questions.length).fill(false);
+let correctCount = 0;
+
+function buildExam() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  answered = new Array(questions.length).fill(false);
+  correctCount = 0;
+  updateScore();
+
+  let lastCh = '';
+  questions.forEach((q, qi) => {
+    if (q.ch !== lastCh) {
+      const label = document.createElement('div');
+      label.className = `q-section-label q-section-${q.ch}`;
+      const names = { ch8: 'Chapter 08 — Logical Reasoning I', ch9: 'Chapter 09 — Logical Reasoning II', ch10: 'Chapter 10 — Handling Uncertainty' };
+      label.textContent = names[q.ch];
+      container.appendChild(label);
+      lastCh = q.ch;
+    }
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${qi}`;
+
+    const letters = ['A','B','C','D'];
+    const optsHtml = q.opts.map((o, oi) => `
+      <button class="option" id="opt-${qi}-${oi}" onclick="answer(${qi},${oi})">
+        <span class="opt-letter">${letters[oi]}</span>
+        <span>${o}</span>
+      </button>`).join('');
+
+    card.innerHTML = `
+      <div class="q-num">Q${qi+1} / 30</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback" id="fb-${qi}"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function answer(qi, oi) {
+  if (answered[qi]) return;
+  answered[qi] = true;
+  const q = questions[qi];
+  const card = document.getElementById(`q-${qi}`);
+  const fb = document.getElementById(`fb-${qi}`);
+
+  for (let i = 0; i < q.opts.length; i++) {
+    const opt = document.getElementById(`opt-${qi}-${i}`);
+    opt.classList.add('disabled');
+    if (i === q.ans) opt.classList.add('correct');
+    else if (i === oi && oi !== q.ans) opt.classList.add('wrong');
+  }
+
+  const isCorrect = oi === q.ans;
+  if (isCorrect) {
+    correctCount++;
+    card.classList.add('answered-correct');
+    fb.textContent = '✓ Correct! ' + q.exp;
+    fb.className = 'feedback show correct';
+  } else {
+    card.classList.add('answered-wrong');
+    fb.textContent = '✗ Incorrect. ' + q.exp;
+    fb.className = 'feedback show wrong';
+  }
+  updateScore();
+}
+
+function updateScore() {
+  const total = answered.filter(Boolean).length;
+  document.getElementById('score-bar').style.display = total > 0 ? 'flex' : 'none';
+  document.getElementById('score-num').textContent = `${correctCount}/${total}`;
+  document.getElementById('score-pct').textContent = total > 0 ? Math.round(correctCount/total*100)+'%' : '0%';
+  document.getElementById('progress-label').textContent = `${total} of 30 answered`;
+}
+
+function resetExam() {
+  buildExam();
+  window.scrollTo(0, 0);
+}
+
+// ─── NAV ───
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.className = 'nav-tab');
+  document.getElementById(`sec-${name}`).classList.add('active');
+  const tab = document.getElementById(`tab-${name}`);
+  if (name === 'exam') tab.classList.add('active-exam');
+  else if (name === 'ch8') tab.classList.add('active-ch8');
+  else if (name === 'ch9') tab.classList.add('active-ch9');
+  else if (name === 'ch10') tab.classList.add('active-ch10');
+}
+
+function toggleTopic(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// Init
+buildExam();
+showSection('ch8');
+</script>
+</body>
+</html>
